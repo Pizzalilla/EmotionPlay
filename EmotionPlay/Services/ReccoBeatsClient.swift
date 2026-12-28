@@ -23,16 +23,41 @@ struct ReccoTrackDetail: Decodable {
 final class ReccoBeatsClient {
     private let base = URL(string: "https://api.reccobeats.com/v1")!
 
-    /// Returns BOTH: Recco IDs and any inline Spotify hrefs (to avoid extra round trips)
-    func getRecommendations(seeds: [String], size: Int = 25) async throws -> [ReccoShortTrack] {
+    /// Builds the request URL. When `targets` is set, results are steered towards
+    /// the middle of each audio feature range.
+    func recommendationURL(seeds: [String], size: Int, targets: RecFeatures? = nil) -> URL {
         var comps = URLComponents(url: base.appendingPathComponent("track/recommendation"),
                                   resolvingAgainstBaseURL: false)!
-        comps.queryItems = [
+        var items = [
             URLQueryItem(name: "size", value: String(size)),
             URLQueryItem(name: "seeds", value: seeds.joined(separator: ",")),
         ]
+        if let targets {
+            items += [
+                URLQueryItem(name: "valence", value: midpoint(targets.valence)),
+                URLQueryItem(name: "energy", value: midpoint(targets.energy)),
+                URLQueryItem(name: "danceability", value: midpoint(targets.danceability)),
+                URLQueryItem(name: "tempo", value: midpoint(targets.tempo)),
+                URLQueryItem(name: "featureWeight", value: "5"),   // API maximum
+            ]
+        }
+        comps.queryItems = items
+        return comps.url!
+    }
 
-        let (data, response) = try await URLSession.shared.data(from: comps.url!)
+    private func midpoint(_ range: ClosedRange<Double>) -> String {
+        let middle = (range.lowerBound + range.upperBound) / 2
+        return String((middle * 1000).rounded() / 1000)
+    }
+
+    /// Returns BOTH: Recco IDs and any inline Spotify hrefs (to avoid extra round trips)
+    func getRecommendations(
+        seeds: [String],
+        size: Int = 25,
+        targets: RecFeatures? = nil
+    ) async throws -> [ReccoShortTrack] {
+        let url = recommendationURL(seeds: seeds, size: size, targets: targets)
+        let (data, response) = try await URLSession.shared.data(from: url)
         guard let http = response as? HTTPURLResponse else { throw URLError(.badServerResponse) }
         guard http.statusCode == 200 else {
             let body = String(data: data, encoding: .utf8) ?? "<no body>"

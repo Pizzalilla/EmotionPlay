@@ -151,7 +151,7 @@ final class HomeViewModel: ObservableObject {
             let playlistId: String
             
             do {
-                playlistId = try await moodToPlaylist.createPlaylist(for: mood.rawValue)
+                playlistId = try await moodToPlaylist.createPlaylist(for: mood)
             } catch {
                 logger.error("❌ Playlist creation failed: \(error.localizedDescription)")
                 

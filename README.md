@@ -6,7 +6,7 @@ An iOS app that reads the mood in a photo of your face and turns it into a Spoti
 
 1. **Pick a photo.** The app first checks that it contains a face.
 2. **Detect the mood on the device.** A bundled Core ML model (`EmotiPlayFinal.mlmodel`) classifies the expression. Results under 25% confidence are rejected with tips for a better photo.
-3. **Build the playlist.** Seed tracks for the mood go to the ReccoBeats API, and the recommended tracks are added to a new private playlist in the user's Spotify account.
+3. **Build the playlist.** Seed tracks for the mood, plus target energy, tempo and positivity for some moods, go to the ReccoBeats API, and the recommended tracks are added to a new private playlist in the user's Spotify account.
 4. **Keep a history.** Each result is saved in the app, and the latest mood is shared with a Home Screen widget.
 
 ## Built with
@@ -33,10 +33,6 @@ An iOS app that reads the mood in a photo of your face and turns it into a Spoti
 2. Create an app in the Spotify developer dashboard with the redirect URI `emotionplay://callback`.
 3. Put your client ID in `EmotionPlay/Services/SpotifyAuthManager.swift`.
 4. Run the app, connect Spotify in the Profile tab, then choose a photo.
-
-## Known limitation
-
-Playlists are set up for happy, sad, angry and energetic. The model can also return calm and anxious, which don't have seed tracks yet.
 
 ## Team
 
